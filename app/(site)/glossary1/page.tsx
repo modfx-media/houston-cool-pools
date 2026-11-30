@@ -9,7 +9,7 @@ const CANONICAL = `https://houstoncoolpools.com/${SLUG}`;
 const base = buildPageMetadata(`/${SLUG}`);
 const pageMetadata: Metadata = {
   ...base,
-  title: "Glossary of Pool Terms - A | Houston Cool Pools",
+  title: { absolute: "Glossary of Pool Terms - A | Houston Cool Pools" },
   description:
     "Glossary of pool and spa industry terms starting with A - acid, air relief valve, algae, algaecide, alkalinity, automatic controller, automatic pool cleaner and more.",
   alternates: { canonical: CANONICAL },

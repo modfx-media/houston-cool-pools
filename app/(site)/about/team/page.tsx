@@ -5,7 +5,11 @@ import { buildPageMetadata } from "../../../../lib/business";
 import { TEAM } from "../../../../lib/team";
 import { TeamBioBlock } from "../../components/about/TeamBioBlock";
 
-const pageMetadata: Metadata = buildPageMetadata("/about/team");
+const pageMetadata: Metadata = {
+  ...buildPageMetadata("/about/team"),
+  // H1 is "The faces behind your backyard". absolute skips the layout template so the brand is not appended twice.
+  title: { absolute: "The faces behind your backyard | Houston Cool Pools" },
+};
 
 
 export async function generateMetadata(): Promise<Metadata> {
