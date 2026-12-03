@@ -14,7 +14,11 @@ import { OwnerQuote } from "../components/about/OwnerQuote";
 import { OwnerLifestyle } from "../components/about/OwnerLifestyle";
 import { OwnerReviews } from "../components/about/OwnerReviews";
 
-const pageMetadata: Metadata = buildPageMetadata("/about");
+const pageMetadata: Metadata = {
+  ...buildPageMetadata("/about"),
+  // H1 is "Meet Mike Lopez". absolute skips the layout template so the brand is not appended twice.
+  title: { absolute: "Meet Mike Lopez | Houston Cool Pools" },
+};
 
 
 export async function generateMetadata(): Promise<Metadata> {
