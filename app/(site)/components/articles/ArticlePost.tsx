@@ -239,13 +239,6 @@ export function ArticlePost({ article, related, canonical }: ArticlePostProps) {
             <span aria-hidden className="hidden h-4 w-px bg-white/20 sm:inline-block" />
             <span className="flex items-center gap-2 uppercase tracking-[0.16em]">
               <svg viewBox="0 0 24 24" fill="none" className="h-3.5 w-3.5">
-                <path d="M8 2v3M16 2v3M3 9h18M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-              {article.date}
-            </span>
-            <span aria-hidden className="hidden h-4 w-px bg-white/20 sm:inline-block" />
-            <span className="flex items-center gap-2 uppercase tracking-[0.16em]">
-              <svg viewBox="0 0 24 24" fill="none" className="h-3.5 w-3.5">
                 <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="1.6" />
                 <path d="M12 7v5l3.5 2" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
               </svg>
@@ -603,8 +596,7 @@ export function ArticlePost({ article, related, canonical }: ArticlePostProps) {
                       <p className="line-clamp-2 text-[14.5px] leading-relaxed text-slate-600">
                         {a.excerpt}
                       </p>
-                      <div className="mt-auto flex items-center justify-between pt-3 text-[11.5px] font-semibold uppercase tracking-[0.18em] text-slate-400">
-                        <span>{a.date}</span>
+                      <div className="mt-auto flex items-center justify-end pt-3 text-[11.5px] font-semibold uppercase tracking-[0.18em] text-slate-400">
                         <span className="text-[var(--color-pool)]">
                           Read →
                         </span>

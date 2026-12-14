@@ -121,8 +121,6 @@ function ArticleCard({ post, index }: { post: Post; index: number }) {
         <div className="flex flex-1 flex-col px-3 pb-3 pt-5 sm:px-4 sm:pb-4 sm:pt-6">
           {/* Meta row */}
           <div className="flex items-center gap-2 text-[11px] font-medium text-[var(--color-navy-deep)]/45">
-            <span>{post.date}</span>
-            <span className="h-1 w-1 rounded-full bg-[var(--color-navy-deep)]/25" />
             <span>{post.readTime} read</span>
           </div>
 

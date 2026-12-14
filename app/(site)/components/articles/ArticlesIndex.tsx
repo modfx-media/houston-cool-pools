@@ -297,8 +297,6 @@ function FeaturedCard({ article }: { article: Article }) {
             {article.category}
           </span>
           <div className="flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-500">
-            <span>{article.date}</span>
-            <span aria-hidden>•</span>
             <span>{article.readTime}</span>
           </div>
         </div>
@@ -366,8 +364,6 @@ function ArticleCard({ article }: { article: Article }) {
             {article.category}
           </span>
           <div className="flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-500">
-            <span>{article.date}</span>
-            <span aria-hidden>•</span>
             <span>{article.readTime}</span>
           </div>
           <h3 className="font-display text-lg font-bold leading-snug text-[var(--color-navy-deep)] transition-colors group-hover:text-[var(--color-pool)] sm:text-xl">
