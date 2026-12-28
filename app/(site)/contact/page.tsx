@@ -8,6 +8,8 @@ import { WhyChooseHighlights } from "../components/contact/WhyChooseHighlights";
 const pageMetadata: Metadata = buildPageMetadata("/contact");
 
 
+export const revalidate = 3600;
+
 export async function generateMetadata(): Promise<Metadata> {
   return cmsMetadata("/contact", pageMetadata);
 }

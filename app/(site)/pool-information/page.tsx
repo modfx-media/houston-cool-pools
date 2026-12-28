@@ -155,6 +155,8 @@ const RESOURCES: Resource[] = [
 ];
 
 
+export const revalidate = 3600;
+
 export async function generateMetadata(): Promise<Metadata> {
   return cmsMetadata("/pool-information", pageMetadata);
 }

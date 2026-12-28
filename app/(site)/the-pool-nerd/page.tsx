@@ -15,6 +15,8 @@ const pageMetadata: Metadata = {
     "Meet Mike Chatelain, Houston Cool Pools designer. Thirty years of pool design, the backyards he is proudest of, customer reviews, and how to start a conversation about your yard.",
 };
 
+export const revalidate = 3600;
+
 export async function generateMetadata(): Promise<Metadata> {
   return cmsMetadata(PATH, pageMetadata);
 }

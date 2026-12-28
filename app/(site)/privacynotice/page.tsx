@@ -8,6 +8,8 @@ const SLUG = "privacynotice";
 const pageMetadata: Metadata = buildPageMetadata(`/${SLUG}`);
 
 
+export const revalidate = 3600;
+
 export async function generateMetadata(): Promise<Metadata> {
   return cmsMetadata("/privacynotice", pageMetadata);
 }

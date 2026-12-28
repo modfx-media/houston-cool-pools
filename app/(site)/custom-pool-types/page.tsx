@@ -99,6 +99,8 @@ const SECTIONS: Section[] = [
 ];
 
 
+export const revalidate = 3600;
+
 export async function generateMetadata(): Promise<Metadata> {
   return cmsMetadata("/custom-pool-types", pageMetadata);
 }

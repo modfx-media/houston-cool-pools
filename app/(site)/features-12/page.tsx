@@ -52,6 +52,8 @@ const SECTIONS = [
 ];
 
 
+export const revalidate = 3600;
+
 export async function generateMetadata(): Promise<Metadata> {
   return cmsMetadata("/features-12", pageMetadata);
 }

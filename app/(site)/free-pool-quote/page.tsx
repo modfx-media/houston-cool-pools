@@ -17,6 +17,8 @@ import { QuoteForm } from "./_components/QuoteForm";
 import { LpFooter } from "./_components/LpFooter";
 
 
+export const revalidate = 3600;
+
 export async function generateMetadata(): Promise<Metadata> {
   return cmsMetadata("/free-pool-quote", {});
 }

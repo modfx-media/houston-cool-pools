@@ -15,6 +15,8 @@ import { GalleryCollections } from "../components/gallery/GalleryCollections";
 const pageMetadata: Metadata = buildPageMetadata("/gallery");
 
 
+export const revalidate = 3600;
+
 export async function generateMetadata(): Promise<Metadata> {
   return cmsMetadata("/gallery", pageMetadata);
 }

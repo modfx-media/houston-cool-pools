@@ -83,6 +83,8 @@ const WEEKLY_SERVICE: { label: string; href: string }[] = [
 ];
 
 
+export const revalidate = 3600;
+
 export async function generateMetadata(): Promise<Metadata> {
   return cmsMetadata("/pool-service", pageMetadata);
 }

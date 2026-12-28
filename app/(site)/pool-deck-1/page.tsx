@@ -23,6 +23,8 @@ const pageMetadata: Metadata = {
 };
 
 
+export const revalidate = 3600;
+
 export async function generateMetadata(): Promise<Metadata> {
   return cmsMetadata("/pool-deck-1", pageMetadata);
 }

@@ -16,6 +16,8 @@ export function generateStaticParams(): Params[] {
   return getLiveCombos().map((c) => ({ slug: c.slug }));
 }
 
+export const revalidate = 3600;
+
 export async function generateMetadata({
   params,
 }: {

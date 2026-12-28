@@ -19,6 +19,8 @@ const pageMetadata: Metadata = {
 };
 
 
+export const revalidate = 3600;
+
 export async function generateMetadata(): Promise<Metadata> {
   return cmsMetadata("/nautilus-real-estate", pageMetadata);
 }

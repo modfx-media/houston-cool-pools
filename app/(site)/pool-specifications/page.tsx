@@ -97,6 +97,8 @@ const SPEC_CATEGORIES: { heading: string; icon: string; items: string[] }[] = [
 ];
 
 
+export const revalidate = 3600;
+
 export async function generateMetadata(): Promise<Metadata> {
   return cmsMetadata("/pool-specifications", pageMetadata);
 }

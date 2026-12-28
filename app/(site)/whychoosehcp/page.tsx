@@ -13,6 +13,8 @@ import { Financing } from "../components/home/Financing";
 const pageMetadata: Metadata = buildPageMetadata("/whychoosehcp");
 
 
+export const revalidate = 3600;
+
 export async function generateMetadata(): Promise<Metadata> {
   return cmsMetadata("/whychoosehcp", pageMetadata);
 }
