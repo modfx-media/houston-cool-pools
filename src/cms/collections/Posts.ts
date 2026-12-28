@@ -1,7 +1,7 @@
 import type { CollectionConfig } from "payload";
 
 import { draftVersions, emptyToNull, seoFields } from "../fields";
-import { revalidatePublishedPath } from "../hooks";
+import { cmsCollectionHooks } from "../hooks";
 import { previewFromPath } from "../preview";
 import { authenticated, authenticatedOrPublished } from "./access";
 
@@ -103,8 +103,6 @@ export const Posts: CollectionConfig = {
     },
     ...seoFields,
   ],
-  hooks: {
-    afterChange: [revalidatePublishedPath],
-  },
+  hooks: cmsCollectionHooks("posts"),
   versions: draftVersions,
 };
