@@ -279,11 +279,6 @@ export function ConstructionSequencePage({
               </motion.article>
             ))}
 
-            {page.steps.length === 0 && (
-              <div className="rounded-3xl border border-dashed border-slate-300 bg-white p-10 text-center text-slate-500">
-                Content for this step is coming soon.
-              </div>
-            )}
           </div>
 
           {/* ===== Prev / Next ===== */}

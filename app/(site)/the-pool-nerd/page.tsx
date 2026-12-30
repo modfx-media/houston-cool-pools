@@ -712,11 +712,6 @@ export default function PoolNerdPage() {
                   </span>
                 </span>
               </div>
-              <figcaption className="absolute inset-x-0 bottom-0 p-6 text-center">
-                <p className="text-[11px] font-semibold uppercase tracking-[0.3em] text-[var(--color-gold-light)]">
-                  Video coming soon
-                </p>
-              </figcaption>
             </figure>
           </Reveal>
         </div>

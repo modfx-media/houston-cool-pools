@@ -192,9 +192,6 @@ function Placeholder({ initials, name }: { initials: string; name: string }) {
       <span className="font-[family-name:var(--font-display)] text-7xl font-light tracking-tight text-white/95">
         {initials}
       </span>
-      <span className="mt-4 rounded-full border border-white/25 bg-white/5 px-3 py-1 text-[9px] font-bold uppercase tracking-[0.28em] text-white/80 backdrop-blur">
-        Photo coming soon
-      </span>
       <span className="sr-only">{name}</span>
     </div>
   );
