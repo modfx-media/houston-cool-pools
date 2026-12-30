@@ -7,7 +7,7 @@ import { ARTICLES, getArticle, type Article, type ArticleBlock } from "@/lib/art
 import { lexicalToArticleBlocks, publicMediaUrl } from "./lexical-blocks";
 import { isCMSConfigured, getCMS } from "./payload";
 import { CMS_CACHE_REVALIDATE_SECONDS, CMS_CACHE_TAGS } from "./queries";
-import { withCMS } from "./safe";
+import { readCMSOrThrow, withCMS } from "./safe";
 import { articleGoesLiveAt, formatArticleDate, isArticleLive } from "./schedule";
 import type { CmsRoutedDoc } from "./types";
 import { normalizeCmsPath } from "./url";
@@ -164,24 +164,24 @@ const cachedBlogPost = unstable_cache(
 
 export const queryBlogPost = cache(async (slug: string): Promise<CmsRoutedDoc | null> => {
   if (!slug || !isCMSConfigured()) return null;
-  return withCMS(() => cachedBlogPost(slug), null);
+  // A successful miss is null (then notFound if there is no hardcoded article).
+  // A database error throws at runtime so ISR cannot cache a 404.
+  return readCMSOrThrow(() => cachedBlogPost(slug), null);
 });
 
 /** Unpublished and scheduled post for the draft preview route. Never cached. */
 export async function queryDraftBlogPost(slug: string): Promise<CmsRoutedDoc | null> {
   if (!slug || !isCMSConfigured()) return null;
-  return withCMS(async () => {
-    const payload = await getCMS();
-    const posts = await payload.find({
-      collection: "posts",
-      draft: true,
-      overrideAccess: true,
-      limit: 1,
-      depth: 2,
-      where: blogPostIdentity(slug),
-    });
-    return (posts.docs[0] as CmsRoutedDoc | undefined) ?? null;
-  }, null);
+  const payload = await getCMS();
+  const posts = await payload.find({
+    collection: "posts",
+    draft: true,
+    overrideAccess: true,
+    limit: 1,
+    depth: 2,
+    where: blogPostIdentity(slug),
+  });
+  return (posts.docs[0] as CmsRoutedDoc | undefined) ?? null;
 }
 
 const cachedPublishedPosts = unstable_cache(
@@ -207,7 +207,7 @@ const cachedPublishedPosts = unstable_cache(
 
 export async function queryPublishedPosts(): Promise<CmsRoutedDoc[]> {
   if (!isCMSConfigured()) return [];
-  return withCMS(() => cachedPublishedPosts(), []);
+  return cachedPublishedPosts();
 }
 
 function liveArticles(articles: Article[], now: number, includeScheduled: boolean): Article[] {

@@ -39,6 +39,8 @@ function blogLastModified(path: string, doc: CmsSeoDoc | undefined, fallback: st
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  // Strict CMS read: a runtime failure throws so Next keeps the previous
+  // sitemap. queryPublishedSeoDocs falls back to [] only during `next build`.
   const cmsDocs = await queryPublishedSeoDocs();
   const cmsByPath = new Map(cmsDocs.map((doc) => [normalizeCmsPath(doc.path), doc]));
   const skip = new Set(
