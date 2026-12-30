@@ -32,6 +32,8 @@ const jsonLd = {
 };
 
 
+export const revalidate = 3600;
+
 export async function generateMetadata(): Promise<Metadata> {
   return cmsMetadata("/custom-home-toc", pageMetadata);
 }

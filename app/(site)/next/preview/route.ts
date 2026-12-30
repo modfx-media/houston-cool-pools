@@ -39,5 +39,6 @@ export async function GET(request: NextRequest) {
 
   const draft = await draftMode();
   draft.enable();
-  redirect(normalizeCmsPath(rawPath));
+  const target = normalizeCmsPath(rawPath);
+  redirect(/^\/blogs\/[^/]+$/.test(target) ? `/next/draft${target}` : target);
 }

@@ -209,6 +209,8 @@ const PLANS: { name: string; cadence: string; blurb: string }[] = [
 ];
 
 
+export const revalidate = 3600;
+
 export async function generateMetadata(): Promise<Metadata> {
   return cmsMetadata("/pool-maintenance", pageMetadata);
 }

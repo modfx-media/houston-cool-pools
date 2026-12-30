@@ -32,6 +32,8 @@ const TRUST_CHIPS = [
 ];
 
 
+export const revalidate = 3600;
+
 export async function generateMetadata(): Promise<Metadata> {
   return cmsMetadata("/pool-maintenance/thank-you", pageMetadata);
 }

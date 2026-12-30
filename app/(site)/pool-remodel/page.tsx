@@ -88,6 +88,8 @@ const RENOVATION_IDEAS: { label: string; icon: string; href?: string }[] = [
 ];
 
 
+export const revalidate = 3600;
+
 export async function generateMetadata(): Promise<Metadata> {
   return cmsMetadata("/pool-remodel", pageMetadata);
 }

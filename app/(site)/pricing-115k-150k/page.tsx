@@ -26,6 +26,8 @@ const serviceJsonLd = {
 };
 
 
+export const revalidate = 3600;
+
 export async function generateMetadata(): Promise<Metadata> {
   return cmsMetadata("/pricing-115k-150k", pageMetadata);
 }

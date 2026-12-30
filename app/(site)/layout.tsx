@@ -1,9 +1,7 @@
 import type { Metadata } from "next";
-import { headers } from "next/headers";
 import Script from "next/script";
 import { Outfit, Montserrat } from "next/font/google";
 import "./globals.css";
-import { CMSRoute } from "@/components/cms/CMSRoute";
 import { BUSINESS, SITE_URL, localBusinessJsonLd } from "../../lib/business";
 import { getDisplayedGoogleReviews } from "../../lib/google-reviews";
 import { Header } from "./components/Header";
@@ -11,7 +9,7 @@ import { BookNowBanner } from "./components/BookNowBanner";
 import { Footer } from "./components/Footer";
 import { TaglineBanner } from "./components/TaglineBanner";
 import { ChromeGate } from "./components/ChromeGate";
-import { isLeanChrome } from "./components/chrome-paths";
+import { LeanChromeSwitch } from "./components/LeanChromeSwitch";
 import { AnalyticsScripts } from "./components/AnalyticsScripts";
 import { LandingTracking } from "./components/tracking/LandingTracking";
 import { CookieConsent } from "./components/CookieConsent";
@@ -47,12 +45,7 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const [reviewsPayload, headerList] = await Promise.all([
-    getDisplayedGoogleReviews(),
-    headers(),
-  ]);
-  const pathname = headerList.get("x-pathname");
-  const leanChrome = pathname ? isLeanChrome(pathname) : false;
+  const reviewsPayload = await getDisplayedGoogleReviews();
 
   return (
     <html
@@ -95,16 +88,17 @@ export default async function RootLayout({
         <ChromeGate scope="header">
           <Header />
         </ChromeGate>
-        {pathname ? <CMSRoute path={pathname}>{children}</CMSRoute> : children}
+        {children}
         <ChromeGate>
-          {leanChrome ? (
-            <TaglineBanner showPhone={false} />
-          ) : (
-            <ChromeGate scope="extras">
-              <CookieConsent />
-              <TaglineBanner />
-            </ChromeGate>
-          )}
+          <LeanChromeSwitch
+            lean={<TaglineBanner showPhone={false} />}
+            standard={
+              <ChromeGate scope="extras">
+                <CookieConsent />
+                <TaglineBanner />
+              </ChromeGate>
+            }
+          />
           <Footer />
           <ChromeGate scope="extras">
             <BookNowBanner />

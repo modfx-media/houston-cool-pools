@@ -5,7 +5,7 @@ import { buildPageMetadata } from "../../../lib/business";
 import { ArticlesIndex } from "../components/articles/ArticlesIndex";
 
 
-export const revalidate = 300;
+export const revalidate = 3600;
 const SLUG = "blogs";
 const CANONICAL = `https://houstoncoolpools.com/${SLUG}`;
 

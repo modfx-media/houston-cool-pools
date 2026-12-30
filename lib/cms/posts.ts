@@ -1,11 +1,12 @@
 import type { Where } from "payload";
-import { connection } from "next/server";
+import { unstable_cache } from "next/cache";
 import { cache } from "react";
 
 import { ARTICLES, getArticle, type Article, type ArticleBlock } from "@/lib/articles";
 
 import { lexicalToArticleBlocks, publicMediaUrl } from "./lexical-blocks";
 import { isCMSConfigured, getCMS } from "./payload";
+import { CMS_CACHE_REVALIDATE_SECONDS, CMS_CACHE_TAGS } from "./queries";
 import { withCMS } from "./safe";
 import { articleGoesLiveAt, formatArticleDate, isArticleLive } from "./schedule";
 import type { CmsRoutedDoc } from "./types";
@@ -137,43 +138,54 @@ export function mergeBlogArticles(hardcoded: Article[], cms: Article[]): Article
   });
 }
 
-async function draftEnabled(): Promise<boolean> {
-  try {
-    const { draftMode } = await import("next/headers");
-    const draft = await draftMode();
-    return draft.isEnabled;
-  } catch {
-    return false;
-  }
+function blogPostIdentity(slug: string): Where {
+  const path = normalizeCmsPath(`/blogs/${slug}`);
+  return { or: [{ path: { equals: path } }, { slug: { equals: slug } }] };
 }
+
+const cachedBlogPost = unstable_cache(
+  async (slug: string): Promise<CmsRoutedDoc | null> => {
+    const payload = await getCMS();
+    const posts = await payload.find({
+      collection: "posts",
+      draft: false,
+      overrideAccess: false,
+      limit: 1,
+      depth: 2,
+      where: {
+        and: [blogPostIdentity(slug), { _status: { equals: "published" } }],
+      },
+    });
+    return (posts.docs[0] as CmsRoutedDoc | undefined) ?? null;
+  },
+  ["cms-blog-post"],
+  { tags: [...CMS_CACHE_TAGS], revalidate: CMS_CACHE_REVALIDATE_SECONDS },
+);
 
 export const queryBlogPost = cache(async (slug: string): Promise<CmsRoutedDoc | null> => {
   if (!slug || !isCMSConfigured()) return null;
+  return withCMS(() => cachedBlogPost(slug), null);
+});
+
+/** Unpublished and scheduled post for the draft preview route. Never cached. */
+export async function queryDraftBlogPost(slug: string): Promise<CmsRoutedDoc | null> {
+  if (!slug || !isCMSConfigured()) return null;
   return withCMS(async () => {
     const payload = await getCMS();
-    const draft = await draftEnabled();
-    const path = normalizeCmsPath(`/blogs/${slug}`);
-    const identity: Where = {
-      or: [{ path: { equals: path } }, { slug: { equals: slug } }],
-    };
-    const where: Where = draft
-      ? identity
-      : { and: [identity, { _status: { equals: "published" } }] };
     const posts = await payload.find({
       collection: "posts",
-      draft,
-      overrideAccess: draft,
+      draft: true,
+      overrideAccess: true,
       limit: 1,
       depth: 2,
-      where,
+      where: blogPostIdentity(slug),
     });
     return (posts.docs[0] as CmsRoutedDoc | undefined) ?? null;
   }, null);
-});
+}
 
-export async function queryPublishedPosts(): Promise<CmsRoutedDoc[]> {
-  if (!isCMSConfigured()) return [];
-  return withCMS(async () => {
+const cachedPublishedPosts = unstable_cache(
+  async (): Promise<CmsRoutedDoc[]> => {
     const payload = await getCMS();
     const posts = await payload.find({
       collection: "posts",
@@ -188,7 +200,14 @@ export async function queryPublishedPosts(): Promise<CmsRoutedDoc[]> {
       },
     });
     return posts.docs as CmsRoutedDoc[];
-  }, []);
+  },
+  ["cms-published-posts"],
+  { tags: [...CMS_CACHE_TAGS], revalidate: CMS_CACHE_REVALIDATE_SECONDS },
+);
+
+export async function queryPublishedPosts(): Promise<CmsRoutedDoc[]> {
+  if (!isCMSConfigured()) return [];
+  return withCMS(() => cachedPublishedPosts(), []);
 }
 
 function liveArticles(articles: Article[], now: number, includeScheduled: boolean): Article[] {
@@ -229,10 +248,8 @@ export function resolveBlogArticle(
 
 /** Published CMS posts merged into the designed list. Hardcoded articles are the fallback. */
 export async function getBlogArticles(): Promise<Article[]> {
-  await connection();
   const now = Date.now();
-  const draft = await draftEnabled();
-  const hardcoded = liveArticles(ARTICLES, now, draft);
+  const hardcoded = liveArticles(ARTICLES, now, false);
   if (!isCMSConfigured()) return hardcoded;
   return withCMS(async () => {
     const docs = await queryPublishedPosts();
@@ -243,14 +260,18 @@ export async function getBlogArticles(): Promise<Article[]> {
       })
       .map((doc) => cmsDocToArticle(doc))
       .filter((article): article is Article => article !== null);
-    return mergeBlogArticles(hardcoded, liveArticles(cmsArticles, now, draft));
+    return mergeBlogArticles(hardcoded, liveArticles(cmsArticles, now, false));
   }, hardcoded);
 }
 
 /** Visible article for a slug. Future posts stay hidden until their publish instant. */
 export const getPublishedBlogArticle = cache(async (slug: string): Promise<ResolvedBlogArticle | null> => {
-  await connection();
-  const draft = await draftEnabled();
   const doc = await queryBlogPost(slug);
-  return resolveBlogArticle(slug, doc, { includeScheduled: draft });
+  return resolveBlogArticle(slug, doc);
 });
+
+/** Draft preview article for a slug, including unpublished and scheduled posts. */
+export async function getDraftBlogArticle(slug: string): Promise<ResolvedBlogArticle | null> {
+  const doc = await queryDraftBlogPost(slug);
+  return resolveBlogArticle(slug, doc, { includeScheduled: true });
+}

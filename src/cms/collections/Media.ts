@@ -1,5 +1,6 @@
 import type { CollectionConfig } from "payload";
 
+import { cmsCollectionHooks } from "../hooks";
 import { authenticated } from "./access";
 
 export const Media: CollectionConfig = {
@@ -22,4 +23,5 @@ export const Media: CollectionConfig = {
   upload: {
     staticDir: "media",
   },
+  hooks: cmsCollectionHooks("media"),
 };

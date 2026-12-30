@@ -1,5 +1,4 @@
 import type { MetadataRoute } from "next";
-import { connection } from "next/server";
 import { SITE_URLS } from "../lib/site-urls";
 import { getLiveCombos } from "../data/pseo/slugs";
 import { SITE_URL } from "../lib/business";
@@ -10,7 +9,7 @@ import { normalizeCmsPath } from "../lib/cms/url";
 import type { CmsSeoDoc } from "../lib/cms/types";
 
 
-export const revalidate = 300;
+export const revalidate = 3600;
 function frequencyFor(priority: number): MetadataRoute.Sitemap[number]["changeFrequency"] {
   if (priority >= 0.9) return "weekly";
   if (priority >= 0.7) return "monthly";
@@ -40,7 +39,6 @@ function blogLastModified(path: string, doc: CmsSeoDoc | undefined, fallback: st
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  await connection();
   const cmsDocs = await queryPublishedSeoDocs();
   const cmsByPath = new Map(cmsDocs.map((doc) => [normalizeCmsPath(doc.path), doc]));
   const skip = new Set(
