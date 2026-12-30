@@ -1,7 +1,7 @@
 import { unstable_cache } from "next/cache";
 
 import { getCMS, isCMSConfigured } from "./payload";
-import { withCMS } from "./safe";
+import { readCMSOrThrow, withCMS } from "./safe";
 import type { CmsRoutedDoc, CmsSeoDoc, RoutedContent } from "./types";
 import { normalizeCmsPath } from "./url";
 
@@ -45,8 +45,9 @@ const cachedRoutedContentByPath = unstable_cache(
 );
 
 /**
- * Public, published-only routed content. Errors are thrown inside the cache so a
- * transient database failure is not stored; withCMS turns it into a null fallback.
+ * Public, published-only routed content. The cached reader throws on database
+ * failure so a transient error is not stored. withCMS serves the designed
+ * fallback only for the current request (or during `next build`).
  */
 export async function queryRoutedContentByPath(path: string): Promise<RoutedContent | null> {
   if (!isCMSConfigured()) return null;
@@ -122,7 +123,12 @@ const cachedPublishedSeoDocs = unstable_cache(
   { tags: [...CMS_CACHE_TAGS], revalidate: CMS_CACHE_REVALIDATE_SECONDS },
 );
 
+/**
+ * Strict sitemap read. Throws on database failure at runtime so a failed
+ * regeneration keeps the previous sitemap. During `next build`, an unreachable
+ * database falls back to an empty CMS list and the designed static URL registry.
+ */
 export async function queryPublishedSeoDocs(): Promise<CmsSeoDoc[]> {
   if (!isCMSConfigured()) return [];
-  return withCMS(() => cachedPublishedSeoDocs(), []);
+  return readCMSOrThrow(() => cachedPublishedSeoDocs(), []);
 }
